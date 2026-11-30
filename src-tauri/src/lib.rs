@@ -36,11 +36,22 @@ struct Data {
     /// search query → photo of the place (None: nothing fits), so each place is looked up once
     #[serde(default)]
     photos: BTreeMap<String, Option<photos::Photo>>,
+    /// the `photos::RULES` the photos were found with
+    #[serde(default)]
+    photo_rules: u32,
 }
 
 impl Data {
     fn serbian(&self) -> bool {
         self.lang == "sr"
+    }
+
+    /// Photos found with older matching rules are looked up again.
+    fn check_photo_rules(&mut self) {
+        if self.photo_rules != photos::RULES {
+            self.photos.clear();
+            self.photo_rules = photos::RULES;
+        }
     }
 }
 
@@ -222,8 +233,9 @@ fn site_json(d: &Data) -> String {
         #[serde(flatten)]
         view: View,
         photos: &'a BTreeMap<String, Option<photos::Photo>>,
+        photo_rules: u32,
     }
-    serde_json::to_string(&Site { view: view_of(d, false), photos: &d.photos }).expect("site data is plain JSON")
+    serde_json::to_string(&Site { view: view_of(d, false), photos: &d.photos, photo_rules: d.photo_rules }).expect("site data is plain JSON")
 }
 
 /// What the next run builds on from a published file: its hikes (the extra fields of the view are ignored) and photos.
@@ -234,9 +246,13 @@ fn site_cache(previous: &[u8]) -> Data {
         events: Vec<Event>,
         #[serde(default)]
         photos: BTreeMap<String, Option<photos::Photo>>,
+        #[serde(default)]
+        photo_rules: u32,
     }
     let prev: Previous = serde_json::from_slice(previous).unwrap_or_default();
-    Data { events: prev.events, photos: prev.photos, ..Default::default() }
+    let mut d = Data { events: prev.events, photos: prev.photos, photo_rules: prev.photo_rules, ..Default::default() };
+    d.check_photo_rules();
+    d
 }
 
 /// Looks up a photo for each place not seen before, soonest hikes first, at Wikimedia's pace.
@@ -450,7 +466,8 @@ pub fn run() {
             let dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&dir)?;
             let path = dir.join("data.json");
-            let data: Data = std::fs::read(&path).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
+            let mut data: Data = std::fs::read(&path).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
+            data.check_photo_rules();
             app.manage(App { path, data: Mutex::new(data), syncing: AtomicBool::new(false), filling: AtomicBool::new(false), http: sources::client() });
 
             let handle = app.handle().clone();
@@ -492,7 +509,7 @@ mod tests {
         let e: Event = serde_json::from_value(serde_json::json!({"id":"najave:1","title":"Rtanj","start":"2099-12-05","end":"2099-12-06",
             "time":null,"place":"Rtanj","country":"RS","url":"https://x","image":null,"source":"Najave akcija","organizer":"PK X","price":null})).unwrap();
         let photo = photos::Photo { src: "https://p/rtanj.jpg".into(), page: "https://p/File:Rtanj.jpg".into() };
-        let d = Data { events: vec![e.clone()], photos: [("Rtanj".into(), Some(photo.clone())), ("Nowhere".into(), None)].into(), ..Default::default() };
+        let d = Data { events: vec![e.clone()], photos: [("Rtanj".into(), Some(photo.clone())), ("Nowhere".into(), None)].into(), photo_rules: photos::RULES, ..Default::default() };
         let json = site_json(&d);
         let v: serde_json::Value = serde_json::from_str(&json).unwrap();
         // the browser gets what the app's screen gets, without anyone's account
@@ -501,6 +518,10 @@ mod tests {
         let back = site_cache(json.as_bytes());
         assert_eq!(back.events, vec![e]);
         assert_eq!(back.photos, d.photos);
+        // photos found with older rules are looked up again; the hikes stay
+        let old = json.replace(&format!("\"photo_rules\":{}", photos::RULES), "\"photo_rules\":1");
+        let back = site_cache(old.as_bytes());
+        assert!(back.photos.is_empty() && back.events.len() == 1);
         // a missing or broken file starts from nothing
         assert!(site_cache(b"").events.is_empty());
     }
