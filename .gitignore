@@ -10,3 +10,6 @@ src-tauri/target/
 .claude/
 .vscode/
 .idea/
+
+# the website, put together by web/build.sh
+/_site/

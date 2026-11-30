@@ -4,7 +4,8 @@ Upcoming hikes and outdoor actions from Serbian mountaineering clubs and groups,
 Native app for **Windows** and **Android**, built with Rust ([Tauri 2](https://tauri.app)): scraping, date parsing,
 sync, Google sign-in, Google Calendar and notifications are in Rust (`src-tauri/src`); the screen is plain HTML/CSS/JS (`ui/`).
 
-**Website and downloads: https://dakagoa.github.io/G-Adventures/** (its source is in `docs/`, served by GitHub Pages).
+**Use it in the browser: https://dakagoa.github.io/G-Adventures/** (downloads: [download page](https://dakagoa.github.io/G-Adventures/download.html)).
+The website runs the app's own screen; see [Website](#website) below.
 
 - Checks every source on start and then every 8 hours while the app runs (plus **Check now**)
 - Search by place or mountain (Latin or Cyrillic, with or without diacritics), by date range, *This weekend*, *Next 30 days*
@@ -12,7 +13,8 @@ sync, Google sign-in, Google Calendar and notifications are in Rust (`src-tauri/
 - Filter by length: day hike, 1 night, 2 nights, 3+ nights; and by club or group
 - Save hikes (the red-and-white trail marker); saved hikes stay even if the source removes them
 - Reminder for saved hikes: Windows notifies the day before and on the day while the app is open; Android schedules a system notification for 18:00 the evening before
-- Sign in with Google, then **Add to Google Calendar** (all-day event in your primary calendar, never added twice)
+- Sign in with Google, then **Add to Google Calendar** (all-day event in your primary calendar, never added twice). Without
+  sign-in (the website, or a build without a Google key) **Add to Google Calendar** opens Google Calendar with the hike filled in
 - New hikes since the previous check are marked *New*
 - English or Serbian (Latin script), and a light, dark or pure-black (AMOLED) theme; both switches are in the header. Until you
   pick, the app follows the system language and dark mode. Reminders and the Google sign-in page use the chosen language.
@@ -52,7 +54,8 @@ $env:GOOGLE_CLIENT_ID = "1234-abc.apps.googleusercontent.com"
 $env:GOOGLE_CLIENT_SECRET = "GOCSPX-..."
 ```
 
-Without these the app works, and **Sign in with Google** explains that it is not set up.
+Without these the app works: the sign-in button is hidden, and **Add to Google Calendar** opens Google Calendar with the hike
+filled in, to save there.
 
 ## Set up Instagram (optional)
 
@@ -100,6 +103,20 @@ cd src-tauri; cargo tauri android build --apk --target aarch64
 The release APK is unsigned; sign it with your keystore before installing
 ([Tauri guide](https://tauri.app/distribute/sign/android/)), or use `cargo tauri android dev` to run a debug build on a device.
 
+## Website
+
+`.github/workflows/site.yml` publishes https://dakagoa.github.io/G-Adventures/ with GitHub Pages every 8 hours and on every
+change to the app or `web/`:
+
+1. `cargo run --example site_data -- previous.json > data.json` checks every source with the app's Rust code and looks up
+   photos of new places. It starts from the published `data.json`, so known places keep their photos and a source that
+   fails keeps its hikes.
+2. `web/build.sh _site data.json` copies the app's screen (`ui/`), adds `web/web.js`, which stands in for the Rust core in
+   the browser, and adds the download page `web/download.html`.
+
+In the browser, saved hikes, reminders and *New* are kept per browser (localStorage). Instagram is read when the repository
+has the secrets `IG_USER_ID` and `IG_ACCESS_TOKEN`.
+
 ## Tests
 
 ```powershell
@@ -111,6 +128,8 @@ cd src-tauri; cargo test
 ## Limits
 
 - Checks run while the app is open (on Windows, closing the window stops them). Android does not check in the background.
+- Website: reminders show only while the page is open, and not in Android browsers (use the app there). GitHub pauses
+  scheduled runs after 60 days without commits; turn the *Website* workflow back on under **Actions**.
 - The same hike can appear twice when both a club site and najave-akcija.com list it.
 - Wikimedia allows apps without contact details 10 requests a minute, so photos are looked up one every 6.5 seconds and
   remembered; the first run takes 10–15 minutes to fill them all, later checks only look up new places. A place can get a

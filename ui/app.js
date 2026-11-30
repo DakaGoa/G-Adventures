@@ -32,6 +32,7 @@ const T = {
     signInFirst: 'Sign in with Google first, then add the hike to your calendar.', adding: 'Adding…', added: 'Added to your Google Calendar.',
     notSetUp: 'Google sign-in is not set up in this build. Add GOOGLE_CLIENT_ID as described in the README.',
     finishInBrowser: 'Finish signing in in your browser…', signedInAs: (e) => `Signed in as ${e}.`,
+    getApp: 'Get the app',
   },
   sr: {
     check: 'Proveri sada', filters: 'Filteri', place: 'Mesto ili planina', country: 'Država', dates: 'Datumi', from: 'Od', to: 'Do',
@@ -54,6 +55,7 @@ const T = {
     signInFirst: 'Prvo se prijavite preko Google-a, pa dodajte akciju u kalendar.', adding: 'Dodajem…', added: 'Dodato u vaš Google kalendar.',
     notSetUp: 'Prijava preko Google-a nije podešena u ovoj verziji. Dodajte GOOGLE_CLIENT_ID kako je opisano u README.',
     finishInBrowser: 'Završite prijavu u pregledaču…', signedInAs: (e) => `Prijavljeni ste kao ${e}.`,
+    getApp: 'Preuzmi aplikaciju',
   },
 };
 const t = (key, ...args) => {
@@ -73,6 +75,7 @@ const ERRORS_SR = [
   ['Sign in with Google first', 'Prvo se prijavite preko Google-a'],
   ['Event not found', 'Akcija nije pronađena'],
   ['Only web links can be opened', 'Mogu da se otvore samo veb linkovi'],
+  ['Could not load the hikes', 'Akcije nisu mogle da se učitaju'],
 ];
 const trErr = (msg) => {
   msg = String(msg);
@@ -153,9 +156,9 @@ function row(e) {
     e.price && `<span>${esc(e.price)}</span>`,
     e.new && `<span class="new">${t('new')}</span>`,
   ].filter(Boolean).join('');
-  let cal = '';
-  if (e.calendar) cal = `<button class="btn quiet" type="button" data-open="${esc(webUrl(e.calendar))}">${t('openCal')}</button>`;
-  else if (state.google_ready) cal = `<button class="btn quiet" type="button" data-cal>${t('addCal')}</button>`;
+  const cal = e.calendar
+    ? `<button class="btn quiet" type="button" data-open="${esc(webUrl(e.calendar))}">${t('openCal')}</button>`
+    : `<button class="btn quiet" type="button" data-cal>${t('addCal')}</button>`;
   return `<article class="hike" data-id="${esc(e.id)}">
     <div class="stamp" title="${esc(fmt(start, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}">
       <span class="day">${start.getDate()}</span><span class="wd">${esc(fmt(start, { weekday: 'short' }))}</span>
@@ -221,7 +224,11 @@ function renderChrome() {
   const pic = webUrl(u?.picture);
   $('#account').innerHTML = u
     ? `${pic ? `<img src="${esc(pic)}" alt="" referrerpolicy="no-referrer">` : ''}<span class="who">${esc(u.name)}<small>${esc(u.email)}</small></span><button class="btn ghost" type="button" id="signout">${t('signOut')}</button>`
-    : `<button class="btn light" type="button" id="signin">${t('signIn')}</button>`;
+    : state.google_ready
+      ? `<button class="btn light" type="button" id="signin">${t('signIn')}</button>`
+      : state.web
+        ? `<a class="btn light" href="download.html">${t('getApp')}</a>`
+        : '';
 
   const saved = state.events.filter((e) => e.fav).length;
   $('#saved-count').textContent = saved ? `(${saved})` : '';
@@ -279,7 +286,20 @@ async function toggleSave(btn, e) {
   }
 }
 
+// Without Google sign-in (the website, or a build without a Google key) Google Calendar opens
+// with the hike filled in, and the user saves it there.
+const calendarLink = (e) =>
+  'https://calendar.google.com/calendar/render?' +
+  new URLSearchParams({
+    action: 'TEMPLATE',
+    text: e.title,
+    dates: `${e.start}/${iso(addDays(day(e.end), 1))}`.replaceAll('-', ''), // all-day; the end date is exclusive
+    location: [e.place, countryName(e.country)].filter(Boolean).join(', '),
+    details: [e.organizer || e.source, webUrl(e.url)].filter(Boolean).join('\n'),
+  });
+
 async function addToCalendar(btn, e) {
+  if (!state.google_ready) return invoke('open_url', { url: calendarLink(e) }).catch(fail);
   if (!state.user) {
     toast(t('signInFirst'));
     return signIn();

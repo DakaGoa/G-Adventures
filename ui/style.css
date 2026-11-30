@@ -141,6 +141,7 @@ button, input, select { font: inherit; color: inherit; }
   font-size: 13.5px;
 }
 .btn:disabled { opacity: .55; cursor: default; }
+a.btn { display: inline-block; text-decoration: none; }
 .btn.ghost { background: transparent; border-color: #6f9a73; color: var(--on-head); }
 .btn.light { background: var(--on-head); color: #1f3a2e; }
 .btn.quiet { background: transparent; border-color: var(--line); color: var(--fir); }

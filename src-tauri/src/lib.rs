@@ -106,7 +106,10 @@ struct View {
 }
 
 fn view(app: &App) -> View {
-    let d = app.data.lock().unwrap();
+    view_of(&app.data.lock().unwrap(), app.syncing.load(Ordering::SeqCst))
+}
+
+fn view_of(d: &Data, syncing: bool) -> View {
     let today = Local::now().date_naive();
     let listed: BTreeSet<&str> = d.events.iter().map(|e| e.id.as_str()).collect();
     let saved_only = d.favorites.values().filter(|e| !listed.contains(e.id.as_str()) && e.end >= today);
@@ -133,7 +136,7 @@ fn view(app: &App) -> View {
         events,
         last_sync: d.last_sync,
         next_sync: d.last_sync.map(|t| t + SYNC_EVERY),
-        syncing: app.syncing.load(Ordering::SeqCst),
+        syncing,
         sources: d.sources.clone(),
         user: d.google.as_ref().map(|s| User { name: s.name.clone(), email: s.email.clone(), picture: s.picture.clone() }),
         google_ready: google::CLIENT_ID.is_some(),
@@ -146,35 +149,94 @@ async fn sync(handle: &AppHandle) {
         return;
     }
     let _ = handle.emit("state-changed", view(&app));
-    let (mut events, status) = sources::fetch_all(&app.http).await;
+    let (events, status) = sources::fetch_all(&app.http).await;
     {
         let mut d = app.data.lock().unwrap();
-        // a source that failed this time keeps its previous events instead of vanishing
-        for s in status.iter().filter(|s| s.error.is_some()) {
-            let prefix = format!("{}:", s.id);
-            events.extend(d.events.iter().filter(|e| e.id.starts_with(&prefix)).cloned());
-        }
-        let before: BTreeSet<&String> = d.events.iter().map(|e| &e.id).collect();
-        let new_ids = if before.is_empty() {
-            BTreeSet::new()
-        } else {
-            events.iter().filter(|e| !before.contains(&e.id)).map(|e| e.id.clone()).collect()
-        };
-        for e in &events {
-            if let Some(saved) = d.favorites.get_mut(&e.id) {
-                *saved = e.clone();
-            }
-        }
-        events.sort_by(|a, b| (a.start, &a.title).cmp(&(b.start, &b.title)));
-        d.events = events;
-        d.new_ids = new_ids;
-        d.sources = status;
-        d.last_sync = Some(Utc::now().timestamp());
+        apply_fetch(&mut d, events, status);
         app.save(&d);
     }
     app.syncing.store(false, Ordering::SeqCst);
     let _ = handle.emit("state-changed", view(&app));
     tauri::async_runtime::spawn(fill_photos(handle.clone()));
+}
+
+/// Takes in a fresh check of every source.
+fn apply_fetch(d: &mut Data, mut events: Vec<Event>, status: Vec<SourceStatus>) {
+    // a source that failed this time keeps its previous events instead of vanishing
+    for s in status.iter().filter(|s| s.error.is_some()) {
+        let prefix = format!("{}:", s.id);
+        events.extend(d.events.iter().filter(|e| e.id.starts_with(&prefix)).cloned());
+    }
+    let before: BTreeSet<&String> = d.events.iter().map(|e| &e.id).collect();
+    let new_ids = if before.is_empty() {
+        BTreeSet::new()
+    } else {
+        events.iter().filter(|e| !before.contains(&e.id)).map(|e| e.id.clone()).collect()
+    };
+    for e in &events {
+        if let Some(saved) = d.favorites.get_mut(&e.id) {
+            *saved = e.clone();
+        }
+    }
+    events.sort_by(|a, b| (a.start, &a.title).cmp(&(b.start, &b.title)));
+    d.events = events;
+    d.new_ids = new_ids;
+    d.sources = status;
+    d.last_sync = Some(Utc::now().timestamp());
+}
+
+/// The next place to look up a photo for, soonest hikes first; None when every place has been tried.
+fn next_photo_query(d: &Data) -> Option<String> {
+    d.events.iter().chain(d.favorites.values()).find_map(|e| {
+        let qs = photos::queries(e);
+        if qs.iter().any(|q| matches!(d.photos.get(q), Some(Some(_)))) {
+            return None;
+        }
+        qs.into_iter().find(|q| !d.photos.contains_key(q))
+    })
+}
+
+/// The website's hike list (built by `examples/site_data.rs` every 8 hours): what the app's screen shows,
+/// with nothing personal, plus the photo cache so the next run only looks up new places.
+/// `previous` is the last published file; a source that fails keeps the hikes it had there.
+pub async fn site_data(previous: &[u8]) -> String {
+    let mut d = site_cache(previous);
+    let http = sources::client();
+    let (events, status) = sources::fetch_all(&http).await;
+    for s in &status {
+        eprintln!("{:<22} {:>3} {}", s.id, s.count, s.error.as_deref().unwrap_or(""));
+    }
+    apply_fetch(&mut d, events, status);
+    while let Some(q) = next_photo_query(&d) {
+        let Ok(found) = photos::lookup(&http, &q).await else { break };
+        eprintln!("photo {q}: {}", found.as_ref().map_or("none", |p| p.page.as_str()));
+        d.photos.insert(q, found);
+        tokio::time::sleep(photos::PACE).await;
+    }
+    site_json(&d)
+}
+
+fn site_json(d: &Data) -> String {
+    #[derive(Serialize)]
+    struct Site<'a> {
+        #[serde(flatten)]
+        view: View,
+        photos: &'a BTreeMap<String, Option<photos::Photo>>,
+    }
+    serde_json::to_string(&Site { view: view_of(d, false), photos: &d.photos }).expect("site data is plain JSON")
+}
+
+/// What the next run builds on from a published file: its hikes (the extra fields of the view are ignored) and photos.
+fn site_cache(previous: &[u8]) -> Data {
+    #[derive(Deserialize, Default)]
+    struct Previous {
+        #[serde(default)]
+        events: Vec<Event>,
+        #[serde(default)]
+        photos: BTreeMap<String, Option<photos::Photo>>,
+    }
+    let prev: Previous = serde_json::from_slice(previous).unwrap_or_default();
+    Data { events: prev.events, photos: prev.photos, ..Default::default() }
 }
 
 /// Looks up a photo for each place not seen before, soonest hikes first, at Wikimedia's pace.
@@ -185,16 +247,7 @@ async fn fill_photos(handle: AppHandle) {
         return;
     }
     loop {
-        let next = {
-            let d = app.data.lock().unwrap();
-            d.events.iter().chain(d.favorites.values()).find_map(|e| {
-                let qs = photos::queries(e);
-                if qs.iter().any(|q| matches!(d.photos.get(q), Some(Some(_)))) {
-                    return None;
-                }
-                qs.into_iter().find(|q| !d.photos.contains_key(q))
-            })
-        };
+        let next = next_photo_query(&app.data.lock().unwrap());
         let Some(q) = next else { break };
         let Ok(found) = photos::lookup(&app.http, &q).await else { break };
         {
@@ -428,4 +481,27 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("error while running G-Adventures");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn published_site_data_feeds_the_next_run() {
+        let e: Event = serde_json::from_value(serde_json::json!({"id":"najave:1","title":"Rtanj","start":"2099-12-05","end":"2099-12-06",
+            "time":null,"place":"Rtanj","country":"RS","url":"https://x","image":null,"source":"Najave akcija","organizer":"PK X","price":null})).unwrap();
+        let photo = photos::Photo { src: "https://p/rtanj.jpg".into(), page: "https://p/File:Rtanj.jpg".into() };
+        let d = Data { events: vec![e.clone()], photos: [("Rtanj".into(), Some(photo.clone())), ("Nowhere".into(), None)].into(), ..Default::default() };
+        let json = site_json(&d);
+        let v: serde_json::Value = serde_json::from_str(&json).unwrap();
+        // the browser gets what the app's screen gets, without anyone's account
+        assert_eq!(v["events"][0]["photo"]["src"], "https://p/rtanj.jpg");
+        assert_eq!(v["user"], serde_json::Value::Null);
+        let back = site_cache(json.as_bytes());
+        assert_eq!(back.events, vec![e]);
+        assert_eq!(back.photos, d.photos);
+        // a missing or broken file starts from nothing
+        assert!(site_cache(b"").events.is_empty());
+    }
 }

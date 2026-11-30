@@ -1,0 +1,2 @@
+# shell scripts run on Linux (GitHub Actions) and in Git Bash
+*.sh text eol=lf
