@@ -1,0 +1,12 @@
+# build outputs: installers and APKs are published as releases, not committed
+/dist/
+src-tauri/target/
+*.apk
+*.aab
+*.idsig
+
+# local tool caches and settings
+.kotlin/
+.claude/
+.vscode/
+.idea/

@@ -1,0 +1,33 @@
+[package]
+name = "g-adventures"
+version = "0.1.0"
+description = "Upcoming hiking and nature events from Serbian clubs and groups"
+license = "MIT"
+edition = "2021"
+
+[lib]
+# staticlib/cdylib are required for the Android build
+name = "g_adventures_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+base64 = "0.23.1"
+chrono = { version = "0.4.45", features = ["serde"] }
+getrandom = "0.4.3"
+regex = "1.13.2"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls-webpki-roots", "gzip", "charset", "http2"] }
+scraper = "0.29.0"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sha2 = "0.11.2"
+tauri = { version = "2", features = [] }
+tauri-plugin-notification = "2"
+tauri-plugin-opener = "2"
+tokio = { version = "1.54.1", features = ["net", "io-util", "time"] }
+
+[target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
+# notification scheduling API takes a time::OffsetDateTime
+time = "0.3.55"

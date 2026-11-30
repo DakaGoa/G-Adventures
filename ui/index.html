@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>G-Adventures</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="prefs.js"></script>
+  <script src="app.js" defer></script>
+  <script src="header.js" defer></script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="leaf" viewBox="0 0 20 20"><path d="M10 1C15.5 6 16.5 12.5 10 19 3.5 12.5 4.5 6 10 1Z" /><path d="M10 4.5V18" fill="none" stroke="rgba(0,0,0,.22)" stroke-width="1" /></symbol>
+    <symbol id="leaf2" viewBox="0 0 20 20"><path d="M10 2C14.5 4 17.5 9.5 15 14 13 17.5 7 17.5 5 14 2.5 9.5 5.5 4 10 2Z" /><path d="M10 5V20" fill="none" stroke="rgba(0,0,0,.22)" stroke-width="1" /></symbol>
+    <symbol id="pine" viewBox="0 0 20 28"><path d="M10 0 15 8H12.5L17 15H13.5L19 23H11V28H9V23H1L6.5 15H3L7.5 8H5Z" /></symbol>
+  </svg>
+  <header class="top">
+    <svg class="contours" viewBox="0 0 1200 140" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 110 C180 70 320 130 520 92 S860 40 1200 84" />
+      <path d="M0 126 C200 92 340 146 540 110 S880 62 1200 104" />
+      <path d="M0 92 C160 50 300 112 500 74 S840 20 1200 64" />
+      <path d="M0 74 C150 32 290 94 480 56 S820 4 1200 44" />
+      <path d="M0 56 C140 16 280 76 460 40 S800 -10 1200 26" />
+    </svg>
+    <div class="canopy" aria-hidden="true"></div>
+    <div class="brand intro" title="G-Adventures">
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" class="blaze-ring" /><circle cx="12" cy="12" r="4.6" class="blaze-dot" /></svg>
+      <h1>G-Adventures</h1>
+    </div>
+    <div class="sync">
+      <p id="sync-status" aria-live="polite"></p>
+      <button id="sync-btn" class="btn ghost" type="button" data-i18n="check">Check now</button>
+    </div>
+    <div id="account" class="account"></div>
+    <div class="prefs">
+      <div class="seg lang" role="group" aria-label="Language" data-i18n-aria="language">
+        <button type="button" data-lang="en" lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="sr" lang="sr" aria-pressed="false">SR</button>
+      </div>
+      <div class="seg themes" role="group" aria-label="Theme" data-i18n-aria="theme">
+        <button type="button" data-theme-pick="light" aria-pressed="false" aria-label="Light" title="Light" data-i18n-aria="light">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" /></svg>
+        </button>
+        <button type="button" data-theme-pick="dark" aria-pressed="false" aria-label="Dark" title="Dark" data-i18n-aria="dark">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4 8.2 8.2 0 1 0 20 14.6Z" /></svg>
+        </button>
+        <button type="button" data-theme-pick="black" aria-pressed="false" aria-label="AMOLED black" title="AMOLED black" data-i18n-aria="black">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle class="disk" cx="12" cy="12" r="8.2" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="rail">
+      <details id="filters" open>
+        <summary data-i18n="filters">Filters</summary>
+        <label class="field">
+          <span data-i18n="place">Place or mountain</span>
+          <input id="q" type="search" placeholder="Rtanj, Stara planina, Kopaonik" autocomplete="off" list="places" />
+          <datalist id="places"></datalist>
+        </label>
+        <label class="field">
+          <span data-i18n="country">Country</span>
+          <select id="country"><option value="">All countries</option></select>
+        </label>
+        <fieldset class="field dates">
+          <legend data-i18n="dates">Dates</legend>
+          <div class="pair">
+            <label><span data-i18n="from">From</span><input id="from" type="date" /></label>
+            <label><span data-i18n="to">To</span><input id="to" type="date" /></label>
+          </div>
+          <div class="chips" id="quick-dates">
+            <button type="button" class="chip" data-range="weekend" data-i18n="weekend">This weekend</button>
+            <button type="button" class="chip" data-range="next30" data-i18n="next30">Next 30 days</button>
+          </div>
+        </fieldset>
+        <fieldset class="field">
+          <legend data-i18n="length">Length</legend>
+          <div class="chips" id="length">
+            <button type="button" class="chip" data-len="any" aria-pressed="true" data-i18n="any">Any</button>
+            <button type="button" class="chip" data-len="0" aria-pressed="false" data-i18n="dayHike">Day hike</button>
+            <button type="button" class="chip" data-len="1" aria-pressed="false" data-i18n="n1">1 night</button>
+            <button type="button" class="chip" data-len="2" aria-pressed="false" data-i18n="n2">2 nights</button>
+            <button type="button" class="chip" data-len="3" aria-pressed="false" data-i18n="n3">3+ nights</button>
+          </div>
+        </fieldset>
+        <label class="field">
+          <span data-i18n="club">Club or group</span>
+          <select id="source"><option value="">All clubs and groups</option></select>
+        </label>
+        <button id="clear" type="button" class="btn link" data-i18n="clear">Clear filters</button>
+      </details>
+
+      <details class="sources">
+        <summary data-i18n="sources">Sources</summary>
+        <ul id="source-list"></ul>
+      </details>
+    </aside>
+
+    <main>
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tab-upcoming" aria-selected="true" type="button" data-i18n="upcoming">Upcoming</button>
+        <button role="tab" id="tab-saved" aria-selected="false" type="button"><span data-i18n="saved">Saved</span> <span id="saved-count"></span></button>
+      </div>
+      <div id="list" class="log"></div>
+    </main>
+  </div>
+
+  <div id="org-menu" class="menu" role="menu" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
