@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>G-Adventures: upcoming hikes from Serbian mountaineering clubs</title>
+  <meta name="description" content="Free app for Windows and Android that collects upcoming hikes from Serbian mountaineering clubs and groups into one list. Besplatna aplikacija sa predstojećim akcijama planinarskih klubova iz Srbije." />
+  <meta name="theme-color" content="#1f3a2e" />
+  <meta property="og:title" content="G-Adventures" />
+  <meta property="og:description" content="Upcoming hikes from Serbian mountaineering clubs and groups, in one list. Free for Windows and Android." />
+  <meta property="og:image" content="https://dakagoa.github.io/G-Adventures/img/og.jpg" />
+  <meta property="og:url" content="https://dakagoa.github.io/G-Adventures/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23c62f25'/%3E%3Ccircle cx='12' cy='12' r='4.6' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="site.css" />
+  <script>
+    // before paint: the visitor's language, and Android phones get the APK as the main button
+    {
+      const html = document.documentElement;
+      const sr = (localStorage.getItem('lang') || ((navigator.languages || [navigator.language]).some((l) => /^sr\b/i.test(l)) ? 'sr' : 'en')) === 'sr';
+      html.lang = sr ? 'sr-Latn' : 'en';
+      if (/Android/i.test(navigator.userAgent)) html.classList.add('android');
+    }
+  </script>
+  <script src="header.js" defer></script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="leaf" viewBox="0 0 20 20"><path d="M10 1C15.5 6 16.5 12.5 10 19 3.5 12.5 4.5 6 10 1Z" /><path d="M10 4.5V18" fill="none" stroke="rgba(0,0,0,.22)" stroke-width="1" /></symbol>
+    <symbol id="leaf2" viewBox="0 0 20 20"><path d="M10 2C14.5 4 17.5 9.5 15 14 13 17.5 7 17.5 5 14 2.5 9.5 5.5 4 10 2Z" /><path d="M10 5V20" fill="none" stroke="rgba(0,0,0,.22)" stroke-width="1" /></symbol>
+    <symbol id="pine" viewBox="0 0 20 28"><path d="M10 0 15 8H12.5L17 15H13.5L19 23H11V28H9V23H1L6.5 15H3L7.5 8H5Z" /></symbol>
+  </svg>
+
+  <header class="top">
+    <svg class="contours" viewBox="0 0 1200 660" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path d="M945 330L948 334L950 338L950 342L949 346L947 350L942 353L937 354L932 355L926 356L921 355L917 355L913 355L910 356L907 357L903 358L900 359L896 361L892 361L888 361L884 361L880 360L876 359L872 357L868 356L863 354L860 352L856 349L853 345L852 342L852 338L854 334L856 330L860 327L863 324L866 322L869 320L870 317L871 314L871 311L872 307L873 303L875 300L878 297L881 294L886 293L891 293L895 293L900 294L904 296L908 297L912 298L916 300L919 301L922 303L925 305L928 308L930 311L931 313L933 316L934 319L936 321L939 324L942 327Z" />
+      <path d="M995 330L999 338L1001 346L1001 355L999 363L993 370L985 375L974 379L963 380L951 380L940 378L931 377L924 376L918 376L912 378L906 382L900 386L893 390L884 393L875 395L866 395L857 394L849 391L841 387L834 383L828 378L821 372L816 366L811 359L808 352L807 345L808 337L811 330L816 323L822 318L828 312L833 308L837 303L839 297L841 291L842 284L845 276L849 269L855 262L862 257L872 255L881 255L891 257L900 261L908 265L915 270L921 274L927 277L934 279L940 282L947 284L954 287L961 290L967 294L972 299L977 304L982 310L986 316L991 323Z" />
+      <path d="M1052 330L1053 342L1052 354L1050 366L1044 378L1035 388L1023 396L1008 401L992 403L975 403L959 401L945 398L934 396L925 396L917 398L909 403L900 410L889 418L876 425L862 430L847 432L833 431L820 426L808 419L799 411L792 401L785 391L780 381L775 372L770 362L767 351L765 341L766 330L769 320L775 310L781 301L788 293L795 285L801 277L806 269L811 259L817 249L824 239L833 230L845 223L858 220L873 220L887 224L900 230L911 239L921 247L929 254L937 259L945 263L955 264L966 265L980 266L993 269L1007 273L1020 279L1030 287L1039 296L1045 307L1049 318Z" />
+      <path d="M1116 330L1111 347L1104 362L1095 377L1084 391L1070 403L1055 413L1037 420L1018 424L998 425L978 424L961 421L946 419L933 418L922 420L912 425L900 434L886 444L869 454L850 462L829 466L809 466L791 461L775 452L764 439L756 425L750 410L745 396L741 383L736 370L731 357L726 344L722 330L720 316L721 302L726 288L734 275L744 263L755 252L766 242L777 232L789 222L801 212L815 203L831 196L848 192L866 193L884 197L900 205L914 215L926 226L936 236L945 244L955 248L968 249L984 248L1004 247L1027 247L1050 250L1072 256L1091 267L1105 280L1113 296L1117 313Z" />
+      <path d="M1186 330L1174 352L1158 371L1139 388L1119 403L1099 415L1079 426L1059 435L1039 441L1018 445L998 447L978 447L960 446L944 446L929 448L915 452L900 459L883 469L863 479L840 489L815 495L789 496L765 491L745 481L730 466L720 448L713 430L710 411L706 394L701 378L695 363L686 347L676 330L668 312L664 292L664 273L671 254L683 237L699 222L718 210L738 201L759 193L780 186L800 181L821 177L841 175L862 176L882 180L900 187L916 197L930 208L943 218L954 225L967 230L983 230L1004 229L1030 226L1061 224L1094 226L1126 233L1154 246L1176 263L1188 284L1192 307Z" />
+      <path d="M1259 330L1241 357L1214 380L1184 399L1154 414L1126 426L1100 437L1077 446L1056 455L1037 463L1017 470L997 475L977 478L957 480L938 482L919 485L900 489L880 495L857 502L832 510L804 515L775 517L747 514L721 504L700 490L685 471L676 450L670 428L665 408L660 388L652 370L640 350L627 330L614 307L603 283L599 257L603 232L616 208L637 189L665 175L696 167L728 163L759 162L788 163L815 165L838 168L860 171L881 174L900 179L918 184L935 191L950 197L966 203L983 205L1004 206L1029 204L1061 201L1098 200L1139 202L1180 210L1216 225L1245 246L1263 272L1267 301Z" />
+      <path d="M1329 330L1307 362L1274 389L1234 411L1194 427L1156 439L1123 449L1095 458L1073 468L1053 479L1035 491L1015 502L994 511L971 518L948 521L924 522L900 523L876 523L852 524L826 526L798 528L767 529L736 526L706 519L679 507L656 490L638 470L625 448L615 424L606 401L596 378L583 355L568 330L552 303L539 273L532 241L535 209L549 180L575 156L610 140L652 132L696 132L739 138L778 148L811 159L839 168L861 175L881 179L900 180L919 179L938 178L958 176L980 175L1004 174L1031 173L1063 171L1099 171L1141 172L1186 177L1231 188L1274 206L1308 231L1330 262L1338 296Z" />
+      <path d="M1391 330L1369 367L1334 399L1289 424L1241 443L1195 456L1154 466L1120 474L1093 484L1071 497L1052 512L1032 527L1010 542L985 553L957 560L928 561L900 558L873 552L847 545L821 539L794 535L765 532L734 529L700 525L665 518L632 506L602 489L576 469L555 444L537 418L522 390L507 361L493 330L480 297L469 261L465 225L471 188L488 154L519 126L561 108L612 100L667 102L720 115L768 133L808 153L840 171L864 184L883 189L900 188L918 180L940 169L966 157L995 146L1029 137L1065 132L1104 131L1146 133L1190 139L1236 150L1282 166L1325 189L1361 218L1386 253L1397 291Z" />
+      <path d="M1440 330L1423 371L1391 408L1348 439L1298 462L1246 478L1198 489L1156 498L1121 507L1093 519L1070 533L1047 550L1023 568L996 582L965 591L932 593L900 588L870 578L842 564L817 550L792 539L766 531L735 527L699 525L659 523L614 518L569 507L525 490L487 467L455 438L430 405L412 368L400 330L393 290L391 249L397 208L411 168L437 132L474 102L523 82L580 74L642 79L703 95L759 119L805 146L840 172L865 191L884 199L900 197L918 184L941 163L972 140L1010 117L1054 99L1102 89L1151 86L1199 90L1247 102L1292 120L1335 144L1374 173L1406 207L1430 246L1442 287Z" />
+      <path d="M1479 330L1468 375L1445 417L1408 453L1362 483L1310 506L1257 521L1207 531L1162 540L1124 548L1091 559L1062 573L1033 587L1003 601L970 610L935 613L900 608L867 596L838 578L813 560L790 543L765 532L736 526L700 525L653 527L598 528L537 524L474 512L415 491L364 460L326 421L301 377L289 330L291 282L303 235L324 190L355 149L394 114L442 85L499 66L561 59L627 64L691 80L750 106L800 137L838 166L865 190L884 202L900 200L918 184L943 158L978 125L1023 93L1077 65L1136 47L1197 41L1254 46L1307 63L1352 88L1390 120L1422 157L1448 197L1467 240L1478 284Z" />
+      <path d="M1514 330L1509 378L1494 425L1468 468L1431 506L1383 537L1329 559L1272 574L1216 583L1164 588L1118 591L1078 596L1041 602L1005 608L970 613L935 614L900 610L867 599L837 584L811 566L787 549L762 537L733 531L694 531L643 536L579 541L503 542L422 534L342 515L271 483L215 439L181 387L168 330L177 273L204 219L246 171L298 131L357 98L421 74L487 59L555 54L622 59L686 74L745 97L794 126L833 154L862 177L883 191L900 191L919 176L945 148L983 112L1033 73L1095 38L1165 13L1236 2L1304 7L1363 26L1412 57L1448 96L1475 140L1493 186L1505 234L1513 282Z" />
+    </svg>
+    <div class="canopy" aria-hidden="true"></div>
+    <div class="bar">
+      <div class="seg" role="group" aria-label="Language / Jezik">
+        <button type="button" data-lang="en" aria-label="English">EN</button>
+        <button type="button" data-lang="sr" aria-label="Srpski">SR</button>
+      </div>
+    </div>
+    <div class="hero">
+      <div class="brand intro" title="G-Adventures">
+        <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" class="blaze-ring" /><circle cx="12" cy="12" r="4.6" class="blaze-dot" /></svg>
+        <h1>G-Adventures</h1>
+      </div>
+      <p class="lede" lang="en">Upcoming hikes from Serbian mountaineering clubs and groups, in one list.</p>
+      <p class="lede" lang="sr-Latn">Predstojeće akcije planinarskih klubova i grupa iz Srbije, na jednom mestu.</p>
+      <p class="sub" lang="en">A free app for Windows and Android. Open source.</p>
+      <p class="sub" lang="sr-Latn">Besplatna aplikacija za Windows i Android, otvorenog koda.</p>
+
+      <div class="downloads">
+        <a class="dl win" href="https://github.com/DakaGoa/G-Adventures/releases/download/v0.1.0/G-Adventures_0.1.0_x64-setup.exe">
+          <span lang="en">Download for Windows</span><span lang="sr-Latn">Preuzmi za Windows</span>
+          <small lang="en">Windows 10 or 11, 4.2 MB</small><small lang="sr-Latn">Windows 10 ili 11, 4,2 MB</small>
+        </a>
+        <a class="dl apk" href="https://github.com/DakaGoa/G-Adventures/releases/download/v0.1.0/G-Adventures_0.1.0_android-arm64.apk">
+          <span lang="en">Download for Android</span><span lang="sr-Latn">Preuzmi za Android</span>
+          <small lang="en">Android 7 or newer, 21 MB</small><small lang="sr-Latn">Android 7 ili noviji, 21 MB</small>
+        </a>
+      </div>
+      <p class="more">
+        <a href="https://github.com/DakaGoa/G-Adventures/releases/download/v0.1.0/G-Adventures_0.1.0_x64_en-US.msi"><span lang="en">Windows .msi installer</span><span lang="sr-Latn">Windows .msi instalacija</span></a>
+        <a href="https://github.com/DakaGoa/G-Adventures"><span lang="en">Source code on GitHub</span><span lang="sr-Latn">Izvorni kod na GitHub-u</span></a>
+        <a href="https://github.com/DakaGoa/G-Adventures/releases"><span lang="en">Version 0.1.0 and all releases</span><span lang="sr-Latn">Verzija 0.1.0 i sva izdanja</span></a>
+      </p>
+    </div>
+  </header>
+
+  <main>
+    <section class="screens">
+      <div class="frames">
+        <picture class="desk" lang="en">
+          <source media="(prefers-color-scheme: dark)" srcset="img/desk-dark-en.webp" />
+          <img src="img/desk-light-en.webp" width="2000" height="1265" loading="lazy" alt="G-Adventures on Windows: upcoming hikes by date, each with a photo of its place, and filters on the left" />
+        </picture>
+        <picture class="desk" lang="sr-Latn">
+          <source media="(prefers-color-scheme: dark)" srcset="img/desk-dark-sr.webp" />
+          <img src="img/desk-light-sr.webp" width="2000" height="1265" alt="G-Adventures na Windows-u: predstojeće akcije po datumu, uz fotografiju mesta, i filteri levo" loading="lazy" />
+        </picture>
+        <img class="phone" lang="en" src="img/phone-en.webp" width="600" height="1290" alt="G-Adventures on an Android phone, in the pure black theme" loading="lazy" />
+        <img class="phone" lang="sr-Latn" src="img/phone-sr.webp" width="600" height="1290" alt="G-Adventures na Android telefonu, u potpuno crnoj temi" loading="lazy" />
+      </div>
+      <p class="caption" lang="en">The list on 30 November 2026: 113 hikes from 7 websites.</p>
+      <p class="caption" lang="sr-Latn">Spisak 30. novembra 2026: 113 akcija sa 7 sajtova.</p>
+    </section>
+
+    <section class="sources wrap" aria-labelledby="sources-h">
+      <div class="intro">
+        <h2 id="sources-h"><span lang="en">Where the hikes come from</span><span lang="sr-Latn">Odakle stižu akcije</span></h2>
+        <p lang="en">The app reads the clubs' own announcement pages when it opens and every 8 hours after. Each hike links back to where it was announced.</p>
+        <p lang="sr-Latn">Aplikacija čita stranice sa najavama klubova kad se otvori i zatim na svakih 8 sati. Svaka akcija vodi na mesto gde je najavljena.</p>
+      </div>
+      <ul class="list">
+        <li class="lead">
+          <a href="https://najave-akcija.com">najave-akcija.com</a>
+          <p lang="en">Announcements from many clubs and groups, among them HikingTourSerbia, Srbija Za Mlade, Montanaro and PSK Pobeda.</p>
+          <p lang="sr-Latn">Najave mnogih klubova i grupa, među njima HikingTourSerbia, Srbija Za Mlade, Montanaro i PSK Pobeda.</p>
+        </li>
+        <li><a href="https://pdpancic.rs">PD Josif Pančić</a><small>pdpancic.rs</small></li>
+        <li><a href="https://pk-radnicki.rs">PK Radnički</a><small>pk-radnicki.rs</small></li>
+        <li><a href="https://pkzeleznicarnis.rs">PK Železničar Niš</a><small>pkzeleznicarnis.rs</small></li>
+        <li><a href="https://montanaro.rs">Montanaro</a><small>montanaro.rs</small></li>
+        <li><a href="https://ludeture.com">Lude ture</a><small>ludeture.com</small></li>
+        <li><a href="https://www.pskpobeda.rs">PSK Pobeda</a><small>pskpobeda.rs</small></li>
+        <li class="note">
+          <p lang="en">The Instagram accounts of HikingTourSerbia, Srbija Za Mlade and Šum prirode are read only by builds made with an Instagram key. Most of their hikes also appear on najave-akcija.com.</p>
+          <p lang="sr-Latn">Instagram nalozi HikingTourSerbia, Srbija Za Mlade i Šum prirode čitaju se samo u verzijama napravljenim sa Instagram ključem. Većina njihovih akcija stiže i preko najave-akcija.com.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="features wrap" aria-labelledby="features-h">
+      <h2 id="features-h"><span lang="en">What it does</span><span lang="sr-Latn">Šta radi</span></h2>
+      <div class="grid">
+        <div>
+          <h3><span lang="en">Find a hike</span><span lang="sr-Latn">Nađi akciju</span></h3>
+          <p lang="en">Search by place or mountain, in Latin or Cyrillic. Pick dates or <em>This weekend</em>, then narrow by length, country and club.</p>
+          <p lang="sr-Latn">Traži po mestu ili planini, latinicom ili ćirilicom. Izaberi datume ili <em>Ovaj vikend</em>, pa suzi po trajanju, državi i klubu.</p>
+        </div>
+        <div>
+          <h3><span lang="en">Save it</span><span lang="sr-Latn">Sačuvaj je</span></h3>
+          <p lang="en">Click the trail marker to save a hike and get a reminder before it starts. Saved hikes stay even if the club takes the announcement down.</p>
+          <p lang="sr-Latn">Klikni na markaciju da sačuvaš akciju i dobićeš podsetnik pred polazak. Sačuvane akcije ostaju i kad klub ukloni najavu.</p>
+        </div>
+        <div>
+          <h3><span lang="en">See the place</span><span lang="sr-Latn">Pogledaj mesto</span></h3>
+          <p lang="en">Each hike shows a photo of its place from Wikipedia. Click the place for Google Maps, the picture for more photos, the club for its website or Instagram.</p>
+          <p lang="sr-Latn">Uz svaku akciju stoji fotografija mesta sa Vikipedije. Klik na mesto otvara Google mape, na sliku još fotografija, a na klub njegov sajt ili Instagram.</p>
+        </div>
+        <div>
+          <h3><span lang="en">Stay current</span><span lang="sr-Latn">Uvek ažurno</span></h3>
+          <p lang="en">Hikes added since the last check are marked <em>New</em>, so a quick look shows what changed.</p>
+          <p lang="sr-Latn">Akcije dodate od poslednje provere označene su sa <em>Novo</em>, pa se na prvi pogled vidi šta je stiglo.</p>
+        </div>
+        <div>
+          <h3><span lang="en">Read it your way</span><span lang="sr-Latn">Po tvom ukusu</span></h3>
+          <p lang="en">English or Serbian. A light or dark theme, or pure black for AMOLED screens.</p>
+          <p lang="sr-Latn">Srpski ili engleski. Svetla ili tamna tema, ili potpuno crna za AMOLED ekrane.</p>
+        </div>
+        <div>
+          <h3><span lang="en">Free</span><span lang="sr-Latn">Besplatno</span></h3>
+          <p lang="en">No account, no ads. Free and open source under the MIT License.</p>
+          <p lang="sr-Latn">Bez naloga i bez reklama. Besplatno i otvorenog koda, pod MIT licencom.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="install wrap" aria-labelledby="install-h">
+      <h2 id="install-h"><span lang="en">Install</span><span lang="sr-Latn">Instalacija</span></h2>
+      <div class="ways">
+        <div>
+          <h3>Windows</h3>
+          <ol class="trail">
+            <li lang="en">Download <a href="https://github.com/DakaGoa/G-Adventures/releases/download/v0.1.0/G-Adventures_0.1.0_x64-setup.exe">G-Adventures_0.1.0_x64-setup.exe</a>.</li>
+            <li lang="sr-Latn">Preuzmi <a href="https://github.com/DakaGoa/G-Adventures/releases/download/v0.1.0/G-Adventures_0.1.0_x64-setup.exe">G-Adventures_0.1.0_x64-setup.exe</a>.</li>
+            <li lang="en">If Windows says <q>Windows protected your PC</q>, choose <em>More info</em>, then <em>Run anyway</em>. The installer is not code-signed, so Windows does not know it yet.</li>
+            <li lang="sr-Latn">Ako Windows prikaže <q>Windows protected your PC</q>, izaberi <em>More info</em>, pa <em>Run anyway</em>. Instalacija nije digitalno potpisana, pa je Windows još ne prepoznaje.</li>
+            <li lang="en">Finish the installer and open G-Adventures from the Start menu.</li>
+            <li lang="sr-Latn">Završi instalaciju i otvori G-Adventures iz Start menija.</li>
+          </ol>
+        </div>
+        <div>
+          <h3>Android</h3>
+          <ol class="trail">
+            <li lang="en">On your phone, download <a href="https://github.com/DakaGoa/G-Adventures/releases/download/v0.1.0/G-Adventures_0.1.0_android-arm64.apk">G-Adventures_0.1.0_android-arm64.apk</a>.</li>
+            <li lang="sr-Latn">Na telefonu preuzmi <a href="https://github.com/DakaGoa/G-Adventures/releases/download/v0.1.0/G-Adventures_0.1.0_android-arm64.apk">G-Adventures_0.1.0_android-arm64.apk</a>.</li>
+            <li lang="en">Open it. When Android asks, allow your browser or file manager to install apps.</li>
+            <li lang="sr-Latn">Otvori je. Kad Android pita, dozvoli pregledaču ili menadžeru fajlova da instalira aplikacije.</li>
+            <li lang="en">Install and open G-Adventures.</li>
+            <li lang="sr-Latn">Instaliraj i otvori G-Adventures.</li>
+          </ol>
+          <p class="aside" lang="en">Needs Android 7 or newer on a 64-bit phone. This first build is signed with a development key, so a later Play Store version will ask you to uninstall it first.</p>
+          <p class="aside" lang="sr-Latn">Potreban je Android 7 ili noviji na 64-bitnom telefonu. Ova prva verzija je potpisana razvojnim ključem, pa će kasnija verzija sa Play prodavnice tražiti da je prvo deinstaliraš.</p>
+        </div>
+      </div>
+      <div class="notes">
+        <p lang="en">Google sign-in and Google Calendar are not switched on in these builds, because they need the publisher's own Google key. To use them, build the app yourself as the <a href="https://github.com/DakaGoa/G-Adventures#set-up-google-sign-in-and-calendar-once">README</a> explains.</p>
+        <p lang="sr-Latn">Prijava preko Google-a i Google kalendar nisu uključeni u ovim verzijama, jer traže Google ključ izdavača. Da bi ih koristio, napravi aplikaciju sam, kako piše u <a href="https://github.com/DakaGoa/G-Adventures#set-up-google-sign-in-and-calendar-once">README uputstvu</a>.</p>
+        <p lang="en">There is no iPhone or Mac version yet.</p>
+        <p lang="sr-Latn">Verzije za iPhone i Mac za sada ne postoje.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p lang="en">Free and open source under the <a href="https://github.com/DakaGoa/G-Adventures/blob/main/LICENSE">MIT License</a>.</p>
+      <p lang="sr-Latn">Besplatno i otvorenog koda, pod <a href="https://github.com/DakaGoa/G-Adventures/blob/main/LICENSE">MIT licencom</a>.</p>
+      <p class="links">
+        <a href="https://github.com/DakaGoa/G-Adventures"><span lang="en">Source code</span><span lang="sr-Latn">Izvorni kod</span></a>
+        <a href="https://github.com/DakaGoa/G-Adventures/issues"><span lang="en">Report a problem</span><span lang="sr-Latn">Prijavi problem</span></a>
+      </p>
+      <p class="fine" lang="en">Hike details, photos and logos belong to their clubs and authors. Place photos come from Wikipedia and Wikimedia Commons.</p>
+      <p class="fine" lang="sr-Latn">Podaci o akcijama, fotografije i logotipi pripadaju klubovima i autorima. Fotografije mesta su sa Vikipedije i Wikimedia Commons.</p>
+    </div>
+  </footer>
+
+  <script>
+    {
+      const html = document.documentElement;
+      const seg = document.querySelector('.seg');
+      const TITLE = {
+        en: 'G-Adventures: upcoming hikes from Serbian mountaineering clubs',
+        sr: 'G-Adventures: predstojeće akcije planinarskih klubova iz Srbije',
+      };
+      const setLang = (l) => {
+        html.lang = l === 'sr' ? 'sr-Latn' : 'en';
+        document.title = TITLE[l];
+        seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
+      };
+      seg.addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        localStorage.setItem('lang', b.dataset.lang);
+        setLang(b.dataset.lang);
+      });
+      setLang(html.lang === 'en' ? 'en' : 'sr');
+    }
+  </script>
+</body>
+</html>

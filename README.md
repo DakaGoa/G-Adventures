@@ -4,6 +4,8 @@ Upcoming hikes and outdoor actions from Serbian mountaineering clubs and groups,
 Native app for **Windows** and **Android**, built with Rust ([Tauri 2](https://tauri.app)): scraping, date parsing,
 sync, Google sign-in, Google Calendar and notifications are in Rust (`src-tauri/src`); the screen is plain HTML/CSS/JS (`ui/`).
 
+**Website and downloads: https://dakagoa.github.io/G-Adventures/** (its source is in `docs/`, served by GitHub Pages).
+
 - Checks every source on start and then every 8 hours while the app runs (plus **Check now**)
 - Search by place or mountain (Latin or Cyrillic, with or without diacritics), by date range, *This weekend*, *Next 30 days*
 - Filter by country (Serbia, Bosnia and Herzegovina, North Macedonia… with counts) and pick a place from suggestions as you type

@@ -1,0 +1,215 @@
+/* The app's own colors and type, so the site and the app look like one thing.
+   The trail-marker red is the only saturated color. */
+:root {
+  --fir: #1f3a2e;
+  --fir-2: #2c4c3c;
+  --mist: #e8ede4;
+  --paper: #f7f9f4;
+  --moss: #5f7f45;
+  --granite: #4f5852;
+  --line: #cdd6c8;
+  --blaze: #c62f25;
+  --head: #1f3a2e;
+  --on-head: #f7f9f4;
+  --pale: #c9d6c7;
+  --tree: #3b6751;
+  --shade: rgba(15, 35, 25, .5);
+  --display: "Bahnschrift", "Roboto Condensed", "sans-serif-condensed", "Arial Narrow", sans-serif;
+  --text: "Segoe UI Variable Text", "Segoe UI", Roboto, system-ui, sans-serif;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fir: #e4ebe0;
+    --fir-2: #c5d4bf;
+    --mist: #101a15;
+    --paper: #18251f;
+    --moss: #93b874;
+    --granite: #a3b0a7;
+    --line: #2c3b33;
+    --blaze: #e04a3c;
+    --head: #0b1410;
+    --tree: #243c2f;
+    --shade: rgba(0, 0, 0, .7);
+  }
+}
+
+/* one language at a time: every text comes in an English and a Serbian copy */
+:root[lang|=en] body [lang|=sr], :root[lang|=sr] body [lang|=en] { display: none; }
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font: 17px/1.6 var(--text);
+  color: var(--fir);
+  background: var(--mist);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--fir); text-decoration-color: var(--moss); text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2.5px solid var(--moss); outline-offset: 3px; border-radius: 6px; }
+.top :focus-visible { outline-color: var(--pale); }
+em { font-style: normal; font-weight: 600; color: var(--fir); }
+h2 {
+  margin: 0 0 14px;
+  font: 600 clamp(38px, 4.8vw, 56px)/1 var(--display);
+  font-stretch: 75%;
+  color: var(--fir-2);
+}
+h3 { margin: 0 0 6px; font: 600 23px/1.2 var(--display); }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 48px); }
+
+/* the hero is the app's living header, grown to fill the first screen */
+.top {
+  position: relative;
+  overflow: hidden;
+  padding: 0 clamp(18px, 5vw, 64px) 128px;
+  background: var(--head);
+  color: var(--on-head);
+}
+.contours { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.contours path { fill: none; stroke: #6f9a73; stroke-width: 1.1; opacity: .28; vector-effect: non-scaling-stroke; }
+.bar, .hero { position: relative; max-width: 1200px; margin: 0 auto; }
+.bar { display: flex; justify-content: flex-end; padding-top: 20px; }
+.hero { padding-top: clamp(32px, 9vh, 104px); }
+
+.canopy { position: absolute; inset: 0; pointer-events: none; }
+.canopy svg { display: block; width: 100%; height: auto; fill: currentColor; overflow: visible; }
+.leaf { position: absolute; width: var(--s, 14px); }
+.leaf.fall { top: -24px; left: var(--x); opacity: 0; animation: fall var(--d) linear var(--delay) infinite; }
+.leaf.fall svg { animation: sway calc(var(--d) / 4) ease-in-out var(--delay) infinite alternate; }
+@keyframes fall {
+  8% { opacity: var(--o); }
+  85% { opacity: var(--o); }
+  to { transform: translateY(var(--fall, 200px)); opacity: 0; }
+}
+@keyframes sway {
+  from { transform: translateX(-16px) rotate(-40deg) rotateX(25deg); }
+  to { transform: translateX(16px) rotate(35deg) rotateX(-35deg); }
+}
+.top.still .leaf, .top.still .leaf svg { animation-play-state: paused; }
+.tree { position: absolute; bottom: -2px; color: var(--tree); transform-origin: 50% 100%; }
+
+.brand {
+  display: inline-flex; align-items: center; gap: .16em;
+  font-size: clamp(44px, 10.5vw, 140px);
+  cursor: pointer; user-select: none;
+}
+.brand h1 { margin: 0; font: 600 1em/.95 var(--display); font-stretch: 80%; letter-spacing: .005em; white-space: nowrap; }
+.ch { display: inline-block; }
+.mark { width: .74em; height: .74em; flex: none; }
+.blaze-ring { fill: var(--blaze); }
+.blaze-dot { fill: #fff; }
+.brand.intro .mark { animation: pop .8s cubic-bezier(.3, 1.6, .5, 1) both; }
+.brand.intro .ch { animation: rise .7s cubic-bezier(.2, 1.5, .4, 1) both; animation-delay: calc(160ms + var(--i) * 40ms); }
+@keyframes pop { from { transform: scale(0) rotate(-150deg); } }
+@keyframes rise { from { transform: translateY(.8em) rotate(8deg); opacity: 0; } }
+
+.lede { margin: 26px 0 0; max-width: 26ch; font: 500 clamp(22px, 2.6vw, 30px)/1.3 var(--text); }
+.sub { margin: 10px 0 0; color: var(--pale); }
+
+.seg { display: flex; border: 1px solid #6f9a73; border-radius: 999px; padding: 2px; }
+.seg button {
+  border: 0; background: none; color: var(--on-head); cursor: pointer; font: inherit;
+  border-radius: 999px; padding: 4px 10px; font-size: 12.5px; font-weight: 600; letter-spacing: .04em;
+}
+.seg button[aria-pressed=true] { background: var(--on-head); color: #1f3a2e; }
+
+.downloads { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
+.dl {
+  display: grid; gap: 1px; min-width: 250px;
+  padding: 13px 22px 12px; border: 1.5px solid #6f9a73; border-radius: 14px;
+  color: var(--on-head); text-decoration: none; font-weight: 600; font-size: 17px;
+}
+.dl small { font-weight: 400; font-size: 13.5px; color: var(--pale); }
+.dl:hover { background: rgba(247, 249, 244, .08); }
+/* the main button: Windows, or the APK when the page is opened on an Android phone */
+.dl.win, .android .dl.apk { background: var(--on-head); border-color: var(--on-head); color: #1f3a2e; }
+.dl.win small, .android .dl.apk small { color: #4b5a50; }
+.android .dl.apk { order: -1; }
+.android .dl.win { background: none; border-color: #6f9a73; color: var(--on-head); }
+.android .dl.win small { color: var(--pale); }
+:root:not(.android) .dl.win:hover, .android .dl.apk:hover { background: #fff; }
+.more { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 18px 0 0; font-size: 14.5px; }
+.more a { color: var(--pale); text-decoration-color: #6f9a73; }
+
+/* the app itself, on a desk and on a phone */
+.screens { padding: 72px clamp(18px, 4vw, 48px) 0; }
+.frames { position: relative; max-width: 1120px; margin: 0 auto; }
+.desk { display: block; width: 86%; }
+.desk img {
+  display: block; width: 100%; height: auto;
+  border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 40px 70px -42px var(--shade);
+}
+.phone {
+  position: absolute; right: 0; bottom: -56px;
+  width: clamp(150px, 23%, 258px); height: auto;
+  border: 7px solid #0a0f0c; border-radius: 30px; background: #000;
+  box-shadow: 0 34px 60px -30px var(--shade);
+}
+.caption { max-width: 1120px; margin: 24px auto 0; padding-right: 26%; font-size: 14.5px; color: var(--granite); }
+
+/* sources */
+.sources { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 56px; padding-top: 120px; }
+.intro p { margin: 0; max-width: 40ch; color: var(--granite); }
+.list { list-style: none; margin: 4px 0 0; padding: 0; }
+.list li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 13px 0; border-top: 1px solid var(--line); }
+.list li a { font: 600 22px/1.25 var(--display); text-decoration: none; }
+.list li a:hover { text-decoration: underline; text-decoration-color: var(--blaze); }
+.list small { font-size: 14px; color: var(--granite); }
+.list .lead, .list .note { display: block; }
+.list p { margin: 3px 0 0; color: var(--granite); font-size: 15.5px; }
+.list .note p { font-size: 14.5px; }
+
+/* features */
+.features { padding-top: 120px; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 48px; margin-top: 26px; }
+.grid > div { padding-top: 16px; border-top: 1px solid var(--line); }
+.grid p { margin: 0; color: var(--granite); }
+
+/* install: each step is a marker on the trail */
+.install { padding-top: 120px; }
+.ways { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 56px; margin-top: 26px; }
+.ways h3 { margin-bottom: 18px; font-size: 27px; }
+.trail { list-style: none; margin: 0; padding: 0; }
+.trail li { position: relative; padding: 0 0 24px 44px; overflow-wrap: anywhere; }
+.trail li::before {
+  content: ""; position: absolute; left: 0; top: 2px; width: 24px; height: 24px; border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 4.6px, var(--blaze) 5.2px);
+}
+.trail li::after { content: ""; position: absolute; left: 11px; top: 32px; bottom: 6px; border-left: 2px dashed var(--line); }
+/* steps come in language pairs, so the last two never lead anywhere */
+.trail li:nth-last-child(-n+2)::after { display: none; }
+.aside { margin: 6px 0 0; font-size: 15px; color: var(--granite); }
+.notes { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line); max-width: 72ch; }
+.notes p { margin: 0 0 8px; font-size: 15px; color: var(--granite); }
+
+footer { margin-top: 120px; padding: 44px 0 52px; background: var(--head); color: var(--on-head); }
+footer p { margin: 0 0 10px; }
+footer a { color: var(--on-head); text-decoration-color: #6f9a73; }
+footer .links { display: flex; flex-wrap: wrap; gap: 6px 24px; }
+footer .fine { margin-top: 22px; font-size: 13.5px; color: var(--pale); max-width: 70ch; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .canopy { display: none; }
+  .brand.intro .mark, .brand.intro .ch { animation: none; }
+}
+
+@media (max-width: 1000px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  body { font-size: 16px; }
+  .top { padding-bottom: 96px; }
+  .downloads { display: grid; }
+  .dl { min-width: 0; }
+  .frames .desk { display: none; }
+  .phone { position: static; display: block; width: min(70vw, 300px); margin: 0 auto; }
+  .caption { padding: 0; text-align: center; }
+  .sources, .grid, .ways { grid-template-columns: 1fr; }
+  .sources, .features, .install { padding-top: 88px; }
+  footer { margin-top: 88px; }
+}
